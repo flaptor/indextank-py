@@ -290,9 +290,8 @@ def _is_ok(status):
     return status / 100 == 2
 
 def _is_gae():
-    import os
-    server_software = os.environ['SERVER_SOFTWARE']
-    return ('Development/' in server_software) or ('App Engine' in server_software)
+    import httplib
+    return 'appengine' in str(httplib.HTTP)
 
 def _request(method, url, params={}, data={}, headers={}):
     splits = urlparse.urlsplit(url)
