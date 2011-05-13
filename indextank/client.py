@@ -1,4 +1,3 @@
-
 import anyjson
 import httplib
 import urllib
@@ -290,6 +289,10 @@ class HttpException(Exception):
 def _is_ok(status):
     return status / 100 == 2
 
+def _is_gae():
+    import httplib
+    return 'appengine' in str(httplib.HTTP)
+
 def _request(method, url, params={}, data={}, headers={}):
     splits = urlparse.urlsplit(url)
     netloc = splits[1]
@@ -308,6 +311,9 @@ def _request(method, url, params={}, data={}, headers={}):
                 url += '?' + params
             else:
                 url += '&' + params
+    # Make it work on AppEngine
+    elif _is_gae() and (method=='DELETE' and 'docid' in data):
+        url = "%s?docid=%s"%(url,str(data['docid']))
 
     connection = httplib.HTTPConnection(netloc_noauth, 80)
     if username or password:
